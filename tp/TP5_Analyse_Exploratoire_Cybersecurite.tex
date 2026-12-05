@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper, top=1.65cm, bottom=1.65cm, left=1.8cm, right=1.8cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\headheight}{14pt}
+\emergencystretch=3em
+\setlist[enumerate]{topsep=2pt, itemsep=2pt}
+\setlist[itemize]{topsep=1.5pt, itemsep=1pt}
+
+% Configuration monochrome de listings pour Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\bfseries,
+    commentstyle=\itshape,
+    stringstyle=\ttfamily,
+    showstringspaces=false,
+    frame=single,
+    framerule=0.4pt,
+    breaklines=true,
+    tabsize=4,
+    aboveskip=6pt,
+    belowskip=6pt,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=
+        {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+        {à}{{\`a}}1 {â}{{\^a}}1 {ç}{{\c{c}}}1
+        {î}{{\^i}}1 {ï}{{\"i}}1 {ô}{{\^o}}1
+        {ù}{{\`u}}1 {û}{{\^u}}1 {ü}{{\"u}}1
+        {É}{{\'E}}1 {È}{{\`E}}1 {Ê}{{\^E}}1 {À}{{\`A}}1 {Ç}{{\c{C}}}1
+}
+
+% En-têtes et pieds de page (noir et blanc)
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Programmation Python}
+\rhead{\small TP 5 : Analyse exploratoire \& Ingénierie de variables}
+\lfoot{\small Programmation Python}
+\rfoot{\small Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\fancypagestyle{firstpage}{
+    \fancyhf{}
+    \lfoot{\small Programmation Python}
+    \rfoot{\small Page \thepage\ / \pageref{LastPage}}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% Macro d'exercice (sans titre orphelin)
+\newcounter{exocount}
+\makeatletter
+\newcommand{\exercice}[1]{%
+    \stepcounter{exocount}%
+    \par\addvspace{0.55em}%
+    \needspacecheck
+    \noindent{\large\bfseries Exercice \theexocount\ : #1}\par\nobreak
+    \vspace{-0.45em}\nobreak
+    \noindent\rule{\linewidth}{0.5pt}\par\nobreak
+    \vspace{0.15em}\nobreak
+    \@afterheading
+}
+\newcommand{\needspacecheck}{\par\penalty-100\vskip0pt plus 4\baselineskip\penalty-200\vskip0pt plus -4\baselineskip}
+\makeatother
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+% En-tête institutionnel
+\noindent
+\begin{minipage}[t]{0.55\textwidth}
+    \textbf{Université Ibn Tofaïl -- Kénitra}\\
+    Programmation Python
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.42\textwidth}
+    \raggedleft
+    \textbf{Travaux Pratiques -- Série 5}\\
+    Analyse Exploratoire \& Cybersécurité
+\end{minipage}
+
+\vspace{0.5em}
+\noindent\rule{\linewidth}{1.2pt}
+\begin{center}
+    \vspace{0.15em}
+    {\Large\bfseries TP 5 : Analyse Exploratoire \& Ingénierie de Variables en Cybersécurité}\\[0.25em]
+    {\normalsize\itshape Quantiles, profilage \code{GroupBy}, visualisation log, chasse temporelle, corrélations et pipeline ML sans fuite}
+    \vspace{0.15em}
+\end{center}
+\noindent\rule{\linewidth}{1.2pt}
+
+\vspace{0.4em}
+\noindent\textbf{Prérequis :} Placer votre script de travail dans le dossier \code{codes/} contenant le jeu propre \code{flows\_clean.parquet} (et les dépendances \code{pandas}, \code{numpy}, \code{matplotlib}, \code{seaborn}, \code{scikit-learn}, \code{pyarrow}). Si besoin, exécuter au préalable \code{python3 00\_generer\_donnees.py}.
+
+\par\addvspace{0.55em}
+\noindent{\large\bfseries Modalités de rendu et d'évaluation}\par\nobreak
+\vspace{-0.45em}\nobreak
+\noindent\rule{\linewidth}{0.5pt}\par\nobreak
+\vspace{0.15em}
+Chaque étudiant(e) doit soumettre une \textbf{archive ZIP unique} nommée \code{Nom\_Prenom\_TP5.zip} contenant :
+\begin{itemize}[leftmargin=*, nosep]
+    \item \textbf{Un rapport au format PDF} (\code{Nom\_Prenom\_TP5.pdf}, 3 à 5 pages) présentant les réponses rédigées, les tableaux de résultats (quantiles, Top-5, paradoxe de Simpson, Information Mutuelle), les figures légendées et vos interprétations cybersécurité ;
+    \item \textbf{Le code source reproductible} (\code{tp5\_eda.py} ou notebook \code{tp5\_eda.ipynb}) exécutable de bout en bout sur \code{flows\_clean.parquet}, générant \code{flows\_features.parquet} sans erreur ;
+    \item \textbf{Le dossier \code{outputs/}} regroupant les graphiques exportés (\code{.png} ou \code{.pdf}). \textit{(Ne pas inclure \code{.venv/} ni \code{flows\_clean.parquet} dans l'archive.)}
+\end{itemize}
+\vspace{0.25em}
+\noindent\textcolor{blue}{\textbf{Envoi :} Envoyer l'archive par e-mail avec pour objet \code{[Programmation Python - TP5] Nom Prénom}. L'évaluation porte sur la justesse technique (échelle log, \code{common\_norm=False}, fenêtre causale, absence de fuite \code{train/test}), la qualité de l'interprétation sécurité et la reproductibilité du code.}
+
+\exercice{Déséquilibre des classes, quantiles et longue traîne}
+\begin{enumerate}[leftmargin=*, itemsep=3pt]
+    \item Charger \code{flows\_clean.parquet} avec \code{pandas.read\_parquet()}. Afficher les effectifs (\code{value\_counts()}) et les proportions en pourcentage de la colonne \code{label}. Quelle précision obtiendrait un classifieur naïf prédisant toujours \code{"Benign"} ?
+    \item Pour les colonnes \code{["bytes\_sent", "duration\_ms", "flow\_rate"]}, calculer en un seul appel les quantiles $[0.50, 0.90, 0.95, 0.99, 0.999]$, ainsi que l'écart interquartile $\text{IQR} = Q_3 - Q_1$ et la moyenne. Comparer la moyenne et la médiane \code{p50}.
+    \item Calculer le coefficient d'asymétrie (\code{.skew()}) et l'aplatissement (\code{.kurt()}) de \code{bytes\_sent} et \code{duration\_ms}.
+    \item Déterminer les 10 ports de destination (\code{dst\_port}) les plus fréquents et leur part cumulée. Isoler ensuite les ports rares représentant chacun moins de $0{,}1\,\%$ du trafic et vérifier quelles étiquettes (\code{label}) y apparaissent.
+\end{enumerate}
+
+\exercice{Profilage comportemental et visualisation en échelle logarithmique}
+\begin{enumerate}[leftmargin=*, itemsep=3pt]
+    \item Agréger les flux par \code{src\_ip} avec \code{.groupby("src\_ip").agg(...)} en calculant : \code{n\_flows}, \code{n\_ports} (ports distincts), \code{n\_targets} (IP cibles distinctes), \code{sum\_bytes}, \code{med\_bytes} et \code{p95\_dur}.
+    \item Extraire avec \code{.nlargest(5, ...)} les 5 adresses IP les plus actives en nombre de ports distincts (scanners potentiels) et les 5 plus émettrices en volume (\code{sum\_bytes}).
+    \item Extraire le préfixe sous-réseau \code{/24} de chaque \code{src\_ip}, puis calculer la médiane des pairs par \code{(subnet\_24, protocol)} via \code{.transform("median")}. Calculer \code{peer\_ratio = bytes\_sent / (peer\_med + 1)} et lister les flux où \code{peer\_ratio > 50}.
+    \item Produire et sauvegarder deux graphiques lisibles pour les classes rares (en filtrant \code{bytes\_sent > 0}) :
+    \begin{itemize}[leftmargin=*, nosep]
+        \item un histogramme de densité en échelle logarithmique avec \code{sns.histplot(..., log\_scale=True, stat="density", common\_norm=False)} ;
+        \item un \code{sns.boxenplot} de \code{bytes\_sent} par \code{label} avec \code{ax.set\_yscale("log")}.
+    \end{itemize}
+\end{enumerate}
+
+\exercice{Chasse aux menaces temporelle (Threat Hunting)}
+\begin{enumerate}[leftmargin=*, itemsep=3pt]
+    \item Trier le tableau par \code{timestamp}, l'indexer sur le temps UTC et rééchantillonner par minute avec \code{.resample("1min")} en agrégeant \code{flows}, \code{bytes\_sum} et \code{uniq\_ips} (avec \code{.fillna(0)}).
+    \item Calculer sur \code{flows} la médiane glissante causale sur 60 minutes (\code{.rolling("60min")}) et la MAD glissante, puis le score robuste :
+    \[
+        \text{burst\_z} = \frac{0.6745 \times (\text{flows} - \text{roll\_med})}{\text{roll\_mad} + 1.0}
+    \]
+    Afficher les minutes en alerte (\code{burst\_z > 6.0}). À quel moment survient l'attaque DDoS ?
+    \item Trier les flux par \code{["src\_ip", "dst\_ip", "timestamp"]}, calculer le temps inter-arrivées \code{iat\_s} via \code{.diff().dt.total\_seconds()}, puis le coefficient de variation $\text{CV} = \text{std} / \text{mean}$ par couple \code{(src\_ip, dst\_ip)}. Identifier les couples vérifiant \code{count >= 20} et \code{cv < 0.15} (beaconing C2).
+    \item Filtrer le trafic SSH (\code{dst\_port == 22}), construire la table pivot \code{jour de semaine x heure UTC} et l'afficher sous forme de carte de chaleur (\code{sns.heatmap(..., cmap="YlOrRd")}).
+    \item Reconstruire les sessions par \code{src\_ip} en considérant qu'un silence supérieur à $60\,\text{s}$ ouvre une nouvelle session (\code{.diff() > pd.Timedelta("60s")} suivi de \code{.cumsum()}).
+\end{enumerate}
+
+\exercice{Corrélations, paradoxe de Simpson et ingénierie de variables}
+\begin{enumerate}[leftmargin=*, itemsep=3pt]
+    \item Sur \code{["duration\_ms", "bytes\_sent", "bytes\_recv", "flow\_rate"]}, comparer les matrices de corrélation de Pearson et de Spearman, puis tracer la heatmap triangulaire inférieure de Spearman (\code{cmap="vlag", vmin=-1, vmax=1, center=0}).
+    \item Créer \code{is\_attack = (df["label"] != "Benign").astype(int)}. Vérifier le paradoxe de Simpson en comparant la corrélation de Spearman globale entre \code{duration\_ms} et \code{is\_attack} avec la corrélation stratifiée par \code{protocol}. Interpréter le changement de signe.
+    \item Implémenter les fonctions de création de variables suivantes :
+    \begin{itemize}[leftmargin=*, nosep]
+        \item \code{add\_flow\_ratios(df)} : \code{byte\_ratio}, \code{upload\_share}, \code{bytes\_per\_ms} (avec lissage $+1$ au dénominateur) et \code{is\_syn\_only} ;
+        \item \code{shannon\_entropy(text)} et variables lexicales sur \code{qname} (\code{qname\_entropy}, \code{qname\_len}, \code{digit\_ratio}, \code{sub\_depth}, \code{non\_std\_tls}) ;
+        \item \code{add\_cyclical\_time(df)} : \code{hour\_sin}, \code{hour\_cos} et \code{is\_off\_hours}.
+    \end{itemize}
+\end{enumerate}
+
+\exercice{Pipeline d'enrichissement et sélection sans fuite de données}
+\begin{enumerate}[leftmargin=*, itemsep=3pt]
+    \item Enchaîner vos fonctions d'enrichissement (y compris \code{add\_rolling\_fanout} sur fenêtre causale \code{"60s"}) à l'aide de \code{.pipe(...)}.
+    \item Vérifier l'absence totale de valeurs \code{NaN} ou \code{inf} sur les colonnes numériques par \code{assert}, puis exporter le résultat vers \code{flows\_features.parquet}.
+    \item Découper \textbf{en premier} les variables numériques en jeux d'entraînement et de test via \code{train\_test\_split} (\code{test\_size=0.2}, \code{stratify=y}, \code{random\_state=42}). Sur \code{X\_train} uniquement :
+    \begin{itemize}[leftmargin=*, nosep]
+        \item supprimer les variables redondantes ayant $|\text{Spearman}| > 0.95$ ;
+        \item classer les variables restantes avec \code{mutual\_info\_classif(X\_tr, y\_train, random\_state=42)}.
+    \end{itemize}
+    Expliquer pourquoi ces deux étapes ne doivent jamais être calculées avant le découpage \code{train/test}.
+\end{enumerate}
+
+\end{document}
