@@ -64,7 +64,7 @@ Ouvrir [tp/TP5_Analyse_Exploratoire_Cybersecurite.pdf](tp/TP5_Analyse_Exploratoi
 
 Soumettre une **archive ZIP unique** nommée `Nom_Prenom_TP5.zip` contenant :
 
-1. **`Nom_Prenom_TP5.pdf`** (rapport PDF de 3 à 5 pages) : réponses rédigées, tableaux de résultats, graphiques légendés et interprétations cybersécurité.
+1. **`Nom_Prenom_TP5.pdf`** (rapport PDF ) : réponses rédigées, tableaux de résultats, graphiques légendés et interprétations cybersécurité.
 2. **`tp5_eda.py`** (ou notebook **`tp5_eda.ipynb`**) : code reproductible s'exécutant sur `flows_clean.parquet` et exportant `flows_features.parquet`.
 3. **`outputs/`** : figures générées (`.png` ou `.pdf`). *(Ne pas inclure `.venv/` ni `flows_clean.parquet` dans l'archive.)*
 
